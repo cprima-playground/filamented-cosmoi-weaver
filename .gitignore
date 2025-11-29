@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+nul
+
+# Virtual environments
+.venv
+
+# Rendered frames (keep cosmos JSON, ignore frames)
+frames/
+
+# Generated cosmos files (optional - comment out to track)
+# cosmos/*.json

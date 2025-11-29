@@ -1,0 +1,319 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Cosmic Web Data Schema",
+  "description": "Schema for persisting cosmic web structure with galaxies and stars",
+  "type": "object",
+  "required": ["metadata", "structure", "galaxies", "color_palette", "camera", "background"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["name", "version", "generated", "seed"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of this cosmos (e.g., 'nebula-42')"
+        },
+        "version": {
+          "type": "string",
+          "description": "Schema version (currently '1.0')"
+        },
+        "generated": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp of generation"
+        },
+        "seed": {
+          "type": "integer",
+          "description": "Random seed used for generation"
+        },
+        "generator": {
+          "type": "string",
+          "description": "Generator software name and version"
+        }
+      }
+    },
+    "structure": {
+      "type": "object",
+      "required": ["field_size", "cluster_nodes", "filaments"],
+      "properties": {
+        "field_size": {
+          "type": "number",
+          "description": "Size of the cosmic field"
+        },
+        "cluster_nodes": {
+          "type": "array",
+          "description": "Cluster node positions (fixed points in space)",
+          "items": {
+            "type": "object",
+            "required": ["id", "position"],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Cluster node ID"
+              },
+              "position": {
+                "type": "array",
+                "description": "[x, y, z] position in 3D space",
+                "items": {"type": "number"},
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        "filaments": {
+          "type": "array",
+          "description": "Filaments connecting cluster nodes",
+          "items": {
+            "type": "object",
+            "required": ["id", "cluster_a", "cluster_b"],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Filament ID"
+              },
+              "cluster_a": {
+                "type": "integer",
+                "description": "ID of first cluster node"
+              },
+              "cluster_b": {
+                "type": "integer",
+                "description": "ID of second cluster node"
+              }
+            }
+          }
+        }
+      }
+    },
+    "galaxies": {
+      "type": "array",
+      "description": "Array of galaxies in the cosmos",
+      "items": {
+        "type": "object",
+        "required": ["id", "filament_id", "initial_state", "properties", "stars"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Galaxy ID"
+          },
+          "filament_id": {
+            "type": "integer",
+            "description": "Which filament this galaxy belongs to"
+          },
+          "initial_state": {
+            "type": "object",
+            "description": "Initial state for animation (mutable)",
+            "required": ["center", "velocity", "rotation", "angular_velocity"],
+            "properties": {
+              "center": {
+                "type": "array",
+                "description": "[x, y, z] position of galaxy center in 3D space",
+                "items": {"type": "number"},
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "velocity": {
+                "type": "array",
+                "description": "[vx, vy, vz] velocity vector in 3D space",
+                "items": {"type": "number"},
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "rotation": {
+                "type": "array",
+                "description": "[pitch, yaw, roll] Euler angles in radians for 3D rotation",
+                "items": {"type": "number"},
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "angular_velocity": {
+                "type": "number",
+                "description": "Angular velocity in radians per second"
+              }
+            }
+          },
+          "properties": {
+            "type": "object",
+            "description": "Immutable galaxy properties",
+            "required": ["mass", "semi_major", "semi_minor", "orientation"],
+            "properties": {
+              "mass": {
+                "type": "number",
+                "description": "Mass for physics calculations"
+              },
+              "semi_major": {
+                "type": "number",
+                "description": "Semi-major axis of ellipse"
+              },
+              "semi_minor": {
+                "type": "number",
+                "description": "Semi-minor axis of ellipse"
+              },
+              "orientation": {
+                "type": "number",
+                "description": "Ellipse orientation in radians"
+              }
+            }
+          },
+          "stars": {
+            "type": "array",
+            "description": "Array of stars in this galaxy",
+            "items": {
+              "type": "object",
+              "required": ["id", "offset", "luminosity", "size"],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "Star ID within galaxy"
+                },
+                "offset": {
+                  "type": "array",
+                  "description": "[dx, dy, dz] offset from galaxy center in 3D space",
+                  "items": {"type": "number"},
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "luminosity": {
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 1.0,
+                  "description": "Star brightness/opacity (0.3-1.0)"
+                },
+                "size": {
+                  "type": "number",
+                  "minimum": 1.0,
+                  "maximum": 2.0,
+                  "description": "Star radius (1.0-2.0)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "color_palette": {
+      "type": "array",
+      "description": "Solarized color palette for galaxies",
+      "items": {
+        "type": "string",
+        "pattern": "^#[0-9A-Fa-f]{6}$",
+        "description": "Hex color code"
+      }
+    },
+    "camera": {
+      "type": "object",
+      "description": "3D camera configuration for perspective projection",
+      "required": ["position", "look_at", "up", "fov", "near", "far"],
+      "properties": {
+        "position": {
+          "type": "array",
+          "description": "[x, y, z] camera eye position in 3D space",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "look_at": {
+          "type": "array",
+          "description": "[x, y, z] point the camera is looking at",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "up": {
+          "type": "array",
+          "description": "[x, y, z] camera up direction vector",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "fov": {
+          "type": "number",
+          "description": "Field of view in degrees (vertical)",
+          "minimum": 1.0,
+          "maximum": 179.0
+        },
+        "near": {
+          "type": "number",
+          "description": "Near clipping plane distance",
+          "minimum": 0.01
+        },
+        "far": {
+          "type": "number",
+          "description": "Far clipping plane distance"
+        }
+      }
+    },
+    "background": {
+      "type": "object",
+      "description": "Background stars and nebula clouds for depth",
+      "required": ["stars", "nebula_clouds"],
+      "properties": {
+        "stars": {
+          "type": "array",
+          "description": "Background stars distributed in 3D volume",
+          "items": {
+            "type": "object",
+            "required": ["id", "position", "luminosity", "size"],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Background star ID"
+              },
+              "position": {
+                "type": "array",
+                "description": "[x, y, z] position in 3D space",
+                "items": {"type": "number"},
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "luminosity": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 1.0,
+                "description": "Star brightness/opacity"
+              },
+              "size": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 2.0,
+                "description": "Star radius"
+              }
+            }
+          }
+        },
+        "nebula_clouds": {
+          "type": "array",
+          "description": "Translucent nebula clouds for atmosphere",
+          "items": {
+            "type": "object",
+            "required": ["id", "position", "radius", "opacity"],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Nebula cloud ID"
+              },
+              "position": {
+                "type": "array",
+                "description": "[x, y, z] cloud center position",
+                "items": {"type": "number"},
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "radius": {
+                "type": "number",
+                "minimum": 1.0,
+                "description": "Cloud sphere radius"
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.0,
+                "description": "Cloud center opacity (fades at edges)"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
